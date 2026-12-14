@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # End-to-end check on a clean machine with Docker:
+#  0. type check + unit tests in Docker
 #  1. build and start everything (app, db, live simulator)
 #  2. send a seeded, fully shuffled season with faults; compare results to the simulator's ground truth
 #  3. docker compose down + up; the same results must still be there (persistence)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+echo "== 0. types + unit tests (inside Docker, no Node needed)"
+docker build -q --target test . >/dev/null && echo "PASS: npm run check"
 
 echo "== 1. docker compose up"
 docker compose up -d --build --wait app db simulator

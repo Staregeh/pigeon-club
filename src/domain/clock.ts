@@ -34,8 +34,10 @@ export interface TimerClock {
   trueTime(seq: number, clock: string): TrueTime;
 }
 
+/** Protocol times are UTC. A time without a zone is read as UTC, never as the server's local time. */
 export const parseTime = (iso: string): number => {
-  const ms = Date.parse(iso);
+  const hasZone = /([zZ]|[+-]\d\d:?\d\d)$/.test(iso.trim());
+  const ms = Date.parse(hasZone ? iso : `${iso.trim()}Z`);
   if (Number.isNaN(ms)) throw new Error(`bad time: ${iso}`);
   return ms;
 };

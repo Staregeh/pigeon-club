@@ -1,3 +1,4 @@
+import { parseTime } from '../domain/clock';
 import { ClubEvent } from '../domain/types';
 
 /** Shape check at the door. Bad events get a 400 so the sender sees the problem; good ones are stored as sent. */
@@ -5,7 +6,14 @@ export function validateEvent(body: unknown): { ok: true; event: ClubEvent } | {
   if (!body || typeof body !== 'object') return fail('body must be a JSON object');
   const e = body as Record<string, unknown>;
   const str = (k: string) => typeof e[k] === 'string' && (e[k] as string).length > 0;
-  const time = (k: string) => str(k) && !Number.isNaN(Date.parse(e[k] as string));
+  const time = (k: string) => str(k) && parses(e[k] as string);
+  // Be strict about meaning, lenient about form: "7" is accepted as seq 7 and stored as a number.
+  if (typeof e.seq === 'string' && /^\d+$/.test(e.seq)) e.seq = Number(e.seq);
+  if (e.distances_m && typeof e.distances_m === 'object') {
+    for (const [k, v] of Object.entries(e.distances_m as Record<string, unknown>)) {
+      if (typeof v === 'string' && v.trim() !== '' && !Number.isNaN(Number(v))) (e.distances_m as Record<string, unknown>)[k] = Number(v);
+    }
+  }
   const int = (k: string) => Number.isInteger(e[k]);
   const need = (cond: boolean, what: string) => (cond ? undefined : what);
 
@@ -38,6 +46,14 @@ export function validateEvent(body: unknown): { ok: true; event: ClubEvent } | {
   return missing.length ? fail(`${e.type}: missing or invalid ${missing.join(', ')}`) : { ok: true, event: e as unknown as ClubEvent };
 }
 
+const parses = (t: string) => {
+  try {
+    parseTime(t);
+    return true;
+  } catch {
+    return false;
+  }
+};
 const fail = (error: string) => ({ ok: false as const, error });
 const isEntry = (x: unknown) =>
   !!x && typeof x === 'object' && typeof (x as any).ring === 'string' && typeof (x as any).loft_id === 'string';

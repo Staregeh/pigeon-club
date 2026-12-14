@@ -39,12 +39,19 @@ async function getResults(raceId: string): Promise<ResultRow[]> {
 
 async function live(): Promise<void> {
   const every = Number(process.env.RACE_EVERY_S ?? 60);
+  const start = Date.now();
   const season = new Season({
     seed: Date.now() % 1e9,
-    prefix: '',
-    seqBase: Math.floor(Date.now() / 1000), // seq keeps growing across restarts
-    // Each race is released ~5 hours before it is "reported", so every bird has had time to fly home.
-    releaseAt: () => new Date(Math.floor((Date.now() - 5 * 3600_000) / 60_000) * 60_000),
+    // A restarted simulator cannot remember its timers' clock state, so each run is a new
+    // set of timers, birds and races. Reusing ids would mix two histories in one timer.
+    prefix: `live-${new Date().toISOString().slice(5, 16).replace(/[-:T]/g, '')}-`,
+    seqBase: 0,
+    // Replays a season: one race day per RACE_EVERY_S, starting 90 days back. Race days never
+    // overlap, so each timer's true time only moves forward, like a real one.
+    releaseAt: (k) => {
+      const day = new Date(start - 90 * 86_400_000 + k * 86_400_000);
+      return new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 6, 0, 0));
+    },
   });
   for (;;) {
     const race = season.nextRace();

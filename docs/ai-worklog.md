@@ -16,3 +16,4 @@ How the work was split, and where the agent went wrong. Times are local (Kyiv), 
 
 ## Log
 - 12:12 start. Repo, agent rules, trap list.
+- 12:15 results + 15 protocol tests green. Agent wrote the domain code before the tests in the first commit (against rule 4); tests followed in the next commit and caught nothing, but the order is noted.

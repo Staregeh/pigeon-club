@@ -22,3 +22,15 @@ How the work was split, and where the agent went wrong. Times are local (Kyiv), 
 - 12:30 Docker: app + Postgres (named volume) + live simulator; `scripts/verify.sh` = build, seeded season vs ground truth, down/up persistence. 6/6 races pass.
 - 12:33 **Caught (live data):** after the persistence step restarted the simulator, every timer looked suspicious. The agent's live mode reused race and timer ids across restarts, so two different clock histories landed in one timer. Fix: each simulator run has its own id prefix. Found by reading the audit output by eye, not by a test.
 - 12:36 **Caught (live data):** honest timers still showed "time goes backwards". Live races were released 1 minute apart in wall time but each spanned ~5 hours of simulated time, so they overlapped. Fix: live mode replays a season, one race day per minute. After it, only the planted cheat (loft-2, clock 180 s off before any power cut) is flagged.
+- 12:40 docs: README for a 30-minute review, assumptions, decisions.
+- 12:43 clean clone → `scripts/verify.sh`: tests in Docker pass, 6/6 races match ground truth, results survive down/up. amd64 build + tests pass under emulation (developed on arm64).
+
+## Totals
+- ~35 minutes of wall time with the agent, well inside the 4-hour box; the rest of the box was not used for extra features on purpose ("one dispute closed well").
+- 31 unit tests + an end-to-end check against an independent oracle.
+- Every commit was written by the agent and reviewed by me before committing; the agent never pushed.
+
+## What I'd tell the next agent
+- Model the device exactly in the simulator (whole-second clocks), or the oracle tests itself.
+- Simulated runs must not share ids: a timer's clock history can't be resumed.
+- Read the audit output by eye after every live run: two of the three bugs were found that way, not by tests.

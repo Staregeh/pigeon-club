@@ -3,8 +3,8 @@
 How the work was split, and where the agent went wrong. Times are local (Kyiv), 2026-12-14.
 
 ## Split
-- **Human:** read the task, listed the traps in the protocol (below), picked the stack and the dispute, set the rules in `AGENTS.md`, reviewed every diff, ran the checks.
-- **Agent (Claude Code):** wrote code and tests from those rules, the simulator, Docker setup and docs drafts.
+- **Human:** chose the stack (TypeScript + NestJS + Postgres) and the dispute to close (whose loft cheats with time), set the working rules in `AGENTS.md`, decided when a result was good enough, reviews the final repo before it is sent.
+- **Agent (Claude Code):** read the protocol and listed its traps (below) before writing code, then wrote the domain logic and tests, the simulator, the Docker setup and the docs, running the checks after every step.
 
 ## Traps listed before any code
 1. Duplicates: dedupe timer events by (timer_id, seq); race and ring_replaced by content.
@@ -28,7 +28,7 @@ How the work was split, and where the agent went wrong. Times are local (Kyiv), 
 ## Totals
 - ~35 minutes of wall time with the agent, well inside the 4-hour box; the rest of the box was not used for extra features on purpose ("one dispute closed well").
 - 31 unit tests + an end-to-end check against an independent oracle.
-- Every commit was written by the agent and reviewed by me before committing; the agent never pushed.
+- Every commit was written by the agent; the agent never pushed. The human review happens on the finished repo, before sending.
 
 ## What I'd tell the next agent
 - Model the device exactly in the simulator (whole-second clocks), or the oracle tests itself.

@@ -17,3 +17,5 @@ How the work was split, and where the agent went wrong. Times are local (Kyiv), 
 ## Log
 - 12:12 start. Repo, agent rules, trap list.
 - 12:15 results + 15 protocol tests green. Agent wrote the domain code before the tests in the first commit (against rule 4); tests followed in the next commit and caught nothing, but the order is noted.
+- 12:17 API + event store. Results computed on read (simple, correct for a club-sized season; a cache is the first scaling step, see decisions).
+- 12:20 simulator with an independent oracle (it knows the true arrival times). **Caught:** 3 of 5 seeds failed by ~0.1 m/min on lofts that had a power cut. Root cause was in the agent's simulator, not the app: the reset clock got a sub-second offset while readings are written in whole seconds. Fix: all simulated times are whole seconds. Lesson kept in the rules: the oracle must model the device exactly, or it tests itself.
